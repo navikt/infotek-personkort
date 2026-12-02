@@ -31,12 +31,14 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
+          # Authenticate private tarballs; frontend/.npmrc selects public npm for Aksel.
           registry-url: "https://npm.pkg.github.com"
       - name: Build frontend
         run: |
           cd frontend
-          pnpm install --no-frozen-lockfile
+          pnpm install --frozen-lockfile
           pnpm test
+          pnpm run typecheck
           pnpm run build
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

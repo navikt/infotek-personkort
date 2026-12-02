@@ -37,16 +37,19 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
+          # Authenticate private tarballs; frontend/.npmrc selects public npm for Aksel.
           registry-url: "https://npm.pkg.github.com"
       - name: Build frontend
         run: |
           cd frontend
-          pnpm install --no-frozen-lockfile
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm run typecheck
           pnpm run build
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build backend artifact
-        run: mvn --batch-mode -pl backend -am clean package
+        run: mvn --batch-mode -pl backend -am clean verify
         env:
           MAVEN_USERNAME: x-access-token
           MAVEN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -72,8 +75,10 @@ jobs:
           VAR: image=${{ needs.build.outputs.image }}
 
   deploy-prod:
+    # Production requires a separate reviewed change before activation.
+    if: ${{ false }}
     runs-on: ubuntu-latest
-    needs: deploy-dev
+    needs: [build, deploy-dev]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
