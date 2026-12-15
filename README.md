@@ -63,3 +63,9 @@ For lokal bygging ma GitHub Packages-auth for Maven vaere satt opp i `~/.m2/sett
 ## Framdrift
 
 Se `docs/framdrift.md` for status, milepæler og hva som er utenfor scope i MVP.
+
+## Deployment
+
+Deployment til `dev-gcp` og `prod-gcp` er foreløpig deaktivert i
+`.github/workflows/deploy.yml`. Push til `main` bygger og validerer fortsatt appen,
+men deploy-jobbene kjøres ikke.
